@@ -27,6 +27,7 @@ label,.field-label { display:block; font-size:13px; font-weight:600; margin-bott
 .brand-sub { display:block; letter-spacing:2.4px; font-size:13px; color:#4b5563; margin-top:-2px; }
 .topbar>.brand { min-width:0; justify-self:start; }
 .brand>div { min-width:0; }
+.header-center { display:flex; flex-direction:column; align-items:center; justify-self:center; gap:4px; min-width:0; }
 .header-store { display:flex; align-items:center; justify-content:center; gap:9px; max-width:32vw; min-width:0; font-size:18px; font-weight:650; color:#111827; text-align:center; }
 .header-store>i { color:#c2410c; font-size:18px; flex-shrink:0; }
 .store-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -76,7 +77,11 @@ label,.field-label { display:block; font-size:13px; font-weight:600; margin-bott
 .login-footer>span { margin-left:auto; }
 .topbar { height:84px; padding:0 36px; background:white; border-top:3px solid var(--brand); border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px; }
 .topbar-right { display:flex; align-items:center; gap:13px; flex-shrink:0; justify-self:end; }
-.terminal-status { padding:8px 12px; border:1px solid #86b99a; border-radius:20px; color:#166534; background:#f0fdf4; font-weight:600; }
+.terminal-status { padding:3px 10px; border:1px solid; border-radius:20px; font-size:12px; line-height:1.5; font-weight:600; white-space:nowrap; }
+.terminal-status.is-offline { color:#854d0e; border-color:#eab308; background:#fef9c3; }
+.terminal-status.is-offline .status-dot { background:#ca8a04; }
+.terminal-status.is-online { color:#166534; border-color:#86b99a; background:#f0fdf4; }
+.terminal-status.is-online .status-dot { background:#15803d; }
 .user-profile { display:flex; align-items:center; gap:10px; padding:7px 14px; border:1px solid #e5e7eb; border-radius:10px; background:#f9fafb; }
 .button.danger { background:var(--danger); color:#ffffff; }
 .button.danger:hover { background:#991b1b; }
@@ -277,6 +282,7 @@ td small { display:block; font-size:13px; color:#4b5563; margin-top:5px; }
   .login-form-wrap { padding:35px 0; }
   .topbar { height:auto; min-height:104px; padding:12px 18px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); row-gap:8px; }
   .header-store { grid-column:1 / -1; grid-row:2; justify-self:center; max-width:100%; font-size:16px; }
+  .header-center { grid-column:1 / -1; grid-row:2; max-width:100%; }
   .topbar-right { grid-column:2; grid-row:1; }
   .topbar .brand { font-size:18px; }
   .brand-mark { width:34px; height:36px; font-size:26px; }

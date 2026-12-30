@@ -33,6 +33,8 @@ Login masih simulasi: isi nama dan kata sandi apa saja. Kata sandi tidak disimpa
 
 Identitas toko **Manna Kampus Mini Kotabaru** tampil di tengah header halaman pilih shift dan POS. Tulisan **POS KASIR** berada di bawah judul aplikasi Parking. Nama toko dapat diubah di `frontend/src/config/store.js`.
 
+Di bawah nama toko terdapat tampilan status server: kuning **Lokal**, hijau **Server terhubung**. Untuk tahap desain, status default kuning dan belum menjalankan pemeriksaan koneksi server. Tampilan ini belum menandakan hasil sinkronisasi transaksi.
+
 Mode browser menggunakan data sementara di memori, ditandai **Mode pratinjau**. Refresh halaman menghapus data pratinjau. Pada desktop Wails, kendaraan masuk tetap disimpan melalui Go ke SQLite. Jendela awal berukuran 1000×680 dan dapat dimaksimalkan melalui tombol Windows. Login dan pilihan shift tidak memaksa fullscreen. POS otomatis menggunakan fullscreen; saat keluar, Wails mengembalikan ukuran dan status maximized sebelum masuk POS tanpa memaksa ukuran kecil. Inisialisasi frontend juga keluar dari fullscreen yang tertinggal setelah reload. Halaman pilihan shift menyesuaikan tinggi jendela desktop tanpa scroll pada viewport mulai 901×600; layar sempit/pendek tetap boleh scroll agar konten tidak terpotong. Tekan **Esc** atau tombol **Ganti shift** untuk kembali ke pilihan shift dan keluar dari fullscreen. Jika dialog sedang terbuka, Esc hanya menutup dialog. Saat penyimpanan berlangsung, perpindahan halaman ditunda hingga selesai. Keluar akun kembali ke login. Pratinjau browser tetap memakai jendela browser biasa.
 
 ## Build Windows

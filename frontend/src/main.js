@@ -1,13 +1,12 @@
 import './tailwind.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import Swal from 'sweetalert2';
-import { isDesktop } from './services/parking.js';
 import { syncPosFullscreen } from './services/window.js';
 import { mountTerminal } from './pos/terminal.js';
 import { store } from './config/store.js';
 
 const root = document.querySelector('#app');
-const state = { screen: 'login', cashier: '', shift: null, shiftStartedAt: null, vehicle: 'motor', tariffs: [], payments: [], busy: false, pendingSale: null };
+const state = { screen: 'login', cashier: '', shift: null, shiftStartedAt: null, vehicle: 'motor', tariffs: [], payments: [], busy: false, pendingSale: null, serverConnected: false };
 let viewVersion = 0;
 let disposePOS = null;
 const shifts = {
@@ -24,13 +23,13 @@ function brand(light = false) {
 
 function header() {
   const name = store.name.trim() || 'Nama toko belum diatur';
-  return `<header class="topbar">${brand()}<div class="header-store" title="${escape(name)}">${icon('store')}<span class="store-name">${escape(name)}</span></div><div class="topbar-right"><span class="connection terminal-status"><span class="status-dot"></span>${isDesktop ? 'Terminal lokal' : 'Mode pratinjau'}</span><div class="user-profile"><div class="user-avatar">${escape(state.cashier.charAt(0).toUpperCase())}</div><div class="user-info"><strong>${escape(state.cashier)}</strong><span>Petugas kasir</span></div></div><button type="button" class="button danger logout-button" id="logout">${icon('arrow-right-from-bracket')}<span>Keluar akun</span></button></div></header>`;
+  return `<header class="topbar">${brand()}<div class="header-center"><div class="header-store" title="${escape(name)}">${icon('store')}<span class="store-name">${escape(name)}</span></div><span id="server-status" class="connection terminal-status ${state.serverConnected ? 'is-online' : 'is-offline'}" role="status" title="Tampilan status sementara; pemeriksaan koneksi server belum diaktifkan"><span class="status-dot"></span><span>${state.serverConnected ? 'Server terhubung' : 'Lokal'}</span></span></div><div class="topbar-right"><div class="user-profile"><div class="user-avatar">${escape(state.cashier.charAt(0).toUpperCase())}</div><div class="user-info"><strong>${escape(state.cashier)}</strong><span>Petugas kasir</span></div></div><button type="button" class="button danger logout-button" id="logout">${icon('arrow-right-from-bracket')}<span>Keluar akun</span></button></div></header>`;
 }
 
 function login() {
   root.innerHTML = `<main class="login-layout">
     <section class="login-story">${brand(true)}<div class="story-content"><span class="eyebrow light">TERMINAL PARKIR</span><h1>Parkir tertata.<br>Kerja lebih<br><span>mudah.</span></h1><p>Satu tempat untuk mengelola kendaraan masuk dan aktivitas parkir harian Anda.</p><div class="parking-illustration" aria-hidden="true"><div class="parking-line"></div><div class="parking-slot">${icon('car-side')}</div><div class="parking-slot">${icon('motorcycle')}</div><span class="illustration-label">SELAMAT DATANG</span></div></div><footer class="story-footer"><span>${icon('desktop')} Aplikasi desktop kasir</span><span>Parking POS / 01</span></footer></section>
-    <section class="login-panel"><div class="login-meta"><span class="connection"><span class="status-dot"></span>Siap melayani</span><span>v0.1</span></div><div class="login-form-wrap"><div class="section-symbol">${icon('fingerprint')}</div><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h2>Masuk ke terminal</h2><p class="muted intro">Masuk untuk memulai shift dan melayani kendaraan.</p><form id="login-form"><label for="username">Nama pengguna</label><div class="input-icon">${icon('user')}<input id="username" name="username" placeholder="Masukkan nama Anda" required maxlength="40" autocomplete="username" /></div><label for="password">Kata sandi</label><div class="input-icon">${icon('lock')}<input id="password" name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password" /><button type="button" class="password-toggle" id="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false">${icon('eye')}</button></div><button class="button primary login-submit" type="submit">Masuk ke terminal ${icon('arrow-right')}</button></form><div class="demo-note">${icon('circle-info')}<p><strong>Pratinjau frontend</strong><br>Gunakan nama dan kata sandi apa saja. Login belum terhubung ke autentikasi.</p></div></div><footer class="login-footer">${icon('shield-halved')} Terminal kasir parkir <span>© ${new Date().getFullYear()} Parking POS</span></footer></section>
+    <section class="login-panel"><div class="login-meta"><span class="connection"><span class="status-dot"></span>Siap melayani</span><span>v0.1</span></div><div class="login-form-wrap"><div class="section-symbol">${icon('fingerprint')}</div><span class="eyebrow">SELAMAT DATANG KEMBALI</span><h2>Masuk ke terminal</h2><p class="muted intro">Masuk untuk memulai shift dan melayani kendaraan.</p><form id="login-form" autocomplete="off"><label for="username">Nama pengguna</label><div class="input-icon">${icon('user')}<input id="username" name="username" placeholder="Masukkan nama Anda" required maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" /></div><label for="password">Kata sandi</label><div class="input-icon">${icon('lock')}<input id="password" name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="off" /><button type="button" class="password-toggle" id="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false">${icon('eye')}</button></div><button class="button primary login-submit" type="submit">Masuk ke terminal ${icon('arrow-right')}</button></form><div class="demo-note">${icon('circle-info')}<p><strong>Pratinjau frontend</strong><br>Gunakan nama dan kata sandi apa saja. Login belum terhubung ke autentikasi.</p></div></div><footer class="login-footer">${icon('shield-halved')} Terminal kasir parkir <span>© ${new Date().getFullYear()} Parking POS</span></footer></section>
   </main>`;
   document.querySelector('#toggle-password').addEventListener('click', event => {
     const input = document.querySelector('#password');
@@ -118,6 +117,7 @@ function render() {
   if (!state.cashier) state.screen = 'login';
   syncPosFullscreen(state.screen === 'pos');
   document.body.classList.toggle('shift-page', state.screen === 'shift');
+  document.body.classList.toggle('pos-page', state.screen === 'pos');
   document.title = `${state.screen === 'login' ? 'Masuk' : state.screen === 'shift' ? 'Pilih shift' : 'Terminal parkir'} · Parking POS`;
   ({ login, shift: shiftScreen, pos: posScreen })[state.screen]();
   const heading = root.querySelector('h1, h2');
