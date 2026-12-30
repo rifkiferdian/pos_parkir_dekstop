@@ -1,0 +1,11 @@
+/build/bin/
+/frontend/node_modules/
+/frontend/dist/*
+!/frontend/dist/.gitkeep
+/frontend/wailsjs/
+/frontend/src/tailwind.css
+*.syso
+*.db
+*.db-shm
+*.db-wal
+*.log
